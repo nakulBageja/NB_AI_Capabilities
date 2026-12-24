@@ -19,9 +19,7 @@ NB_AI_Capabilities/
     ├── data-engineer/            Senior data engineering craft and standards
     ├── data-analyst/             Senior analysis craft and reporting standards
     ├── code-quality/             Enterprise code-quality standard and mandatory quality gates (shared)
-    ├── architecture-doc/         Architecture document + ADR standard (shared)
-    ├── who_is_NB.md              Background note: who NB is and how NB works (not used by skills)
-    └── how_to_create_mvp.md      Background note: NB's original 7-step MVP process (not used by skills)
+    └── architecture-doc/         Architecture document + ADR standard (shared)
 ```
 
 ## How the pieces fit
@@ -66,9 +64,17 @@ Claude Code discovers agents and skills only under a project's (or your user) `.
 ```bash
 cd <customer-project>
 mkdir -p .claude
-ln -s <path-to>/NB_AI_Capabilities/agents .claude/agents
-ln -s <path-to>/NB_AI_Capabilities/skills .claude/skills
+NB="$(cd <path-to>/NB_AI_Capabilities && pwd)"   # absolute path
+ln -sfn "$NB/agents" .claude/agents
+ln -sfn "$NB/skills" .claude/skills
+ls .claude/agents .claude/skills                  # should list the 4 agents and 6 skills
 ```
+
+Notes:
+- A relative symlink target is resolved from the link's own folder (`.claude/`), not from where you run `ln`. Use an absolute path as above, or a path relative to `.claude/` — e.g. if `NB_AI_Capabilities/` sits in the project root: `ln -sfn ../NB_AI_Capabilities/agents .claude/agents`.
+- No trailing slash on the link name (`.claude/agents`, not `.claude/agents/`).
+- `-sfn` replaces an existing (or broken) link instead of creating a link inside it.
+- Restart Claude Code (or open a new session) after linking so it picks up the agents.
 
 Then start with the solution architect, e.g. *"Use the solution-architect agent on `customer_user_stories/README.md`."* It will return follow-up questions first; send them to the customer and paste the answers back.
 
